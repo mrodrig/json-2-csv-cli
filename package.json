@@ -30,7 +30,7 @@
     ],
     "dependencies": {
         "commander": "12.1.0",
-        "json-2-csv": "5.5.9"
+        "json-2-csv": "5.5.11"
     },
     "engines": {
         "node": ">= 18"
