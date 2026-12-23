@@ -85,6 +85,6 @@ function processOutput(params) {
 }
 
 function constructKeysList(keys) {
-    if (!Array.isArray(keys)) return keys;
+    if (typeof keys !== 'string') return keys;
     return keys.split(',');
 }
