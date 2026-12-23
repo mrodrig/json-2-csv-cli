@@ -36,6 +36,11 @@ program
 
 const options = program.opts();
 
+// An empty prefix matches every column in json-2-csv.
+if (options.excludeKeys !== undefined && (!Array.isArray(options.excludeKeys) || options.excludeKeys.includes(''))) {
+    program.error('error: --exclude-keys expects a comma-separated list of non-empty keys');
+}
+
 Promise.resolve({
     json: utils.readInputFile(program.args && program.args.length && program.args[0]),
     output: options.output,
