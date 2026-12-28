@@ -58,7 +58,7 @@ Arguments:
 Options:
   -V, --version                output the version number
   -o, --output [output]        Path of output file. If not provided, then stdout will be used
-  -t, --header-fields          Specify the fields names in place a header line in the CSV itself
+  -t, --header-fields <names>  Comma-separated names for a headerless CSV
   -k, --keys [keys]            Keys of documents to convert to JSON
   -f, --field <delimiter>      Field delimiter
   -w, --wrap <delimiter>       Wrap delimiter
@@ -68,6 +68,13 @@ Options:
   -F, --trim-fields            Trim field values
   -H, --trim-header            Trim header fields
   -h, --help                   display help for command
+```
+
+For a CSV created with `json2csv --without-header`, supply the column names in order.
+The first row is data. Use distinct, non-empty names and omit `--keys`.
+
+```bash
+csv2json report.csv --header-fields file,deltaBytes
 ```
 
 ### Memory
