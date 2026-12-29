@@ -11,7 +11,7 @@ program
     .usage('<csvFile> [options]')
     .argument('<csvFile>', 'CSV file to convert')
     .option('-o, --output [output]', 'Path of output file. If not provided, then stdout will be used', utils.convertToAbsolutePath)
-    .option('-t, --header-fields', 'Specify the fields names in place a header line in the CSV itself', utils.constructKeysList)
+    .option('-t, --header-fields <names>', 'Comma-separated names for a headerless CSV', utils.constructKeysList)
     .option('-k, --keys [keys]', 'Keys of documents to convert to JSON', utils.constructKeysList)
     .option('-f, --field <delimiter>', 'Field delimiter')
     .option('-w, --wrap <delimiter>', 'Wrap delimiter')
@@ -23,6 +23,17 @@ program
     .parse(process.argv);
 
 const options = program.opts();
+
+if (options.headerFields) {
+    // json-2-csv ignores keys when supplied with explicit header fields.
+    if (options.keys !== undefined) {
+        program.error('error: --header-fields cannot be combined with --keys');
+    }
+    const names = options.headerFields.map(name => name.trim());
+    if (names.includes('') || new Set(names).size !== names.length) {
+        program.error('error: --header-fields expects distinct, non-empty names');
+    }
+}
 
 Promise.resolve({
     csv: utils.readInputFile(program.args && program.args.length && program.args[0]),

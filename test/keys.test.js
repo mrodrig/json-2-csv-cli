@@ -45,3 +45,25 @@ test('json2csv refuses empty exclusion keys before writing the output', t => {
         assert.equal(fs.readFileSync(output, 'utf8'), 'previous report');
     }
 });
+
+test('csv2json --header-fields keeps the first record of a headerless CSV', t => {
+    const rows = [{ file: 'café.css', deltaBytes: 2200 }, { file: 'search.js', deltaBytes: 1100 }];
+    const csv = convert(t, 'json2csv', JSON.stringify(rows), '--keys', 'file,deltaBytes', '--without-header');
+    for (const flag of ['--header-fields', '-t']) {
+        const json = convert(t, 'csv2json', csv, flag, 'file,deltaBytes');
+        assert.deepEqual(JSON.parse(json), rows);
+    }
+});
+
+test('csv2json rejects missing, ambiguous or filtered header fields before writing', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'saved-json-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const output = path.join(dir, 'report.json');
+    fs.writeFileSync(output, 'previous report');
+
+    for (const args of [[], ['file,'], ['file,file'], ['file,deltaBytes', '-k', 'file']]) {
+        assert.throws(() => convert(t, 'csv2json', 'search.js,1100', '-o', output, '--header-fields', ...args),
+            error => error.status === 1 && error.stdout === '' && /--header-fields/.test(error.stderr));
+        assert.equal(fs.readFileSync(output, 'utf8'), 'previous report');
+    }
+});
